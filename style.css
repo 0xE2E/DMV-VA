@@ -428,6 +428,7 @@ html[dir="rtl"] .qcat { letter-spacing: 0; }
   display: grid;
   place-items: center;
 }
+.qimg[hidden] { display: none; }
 .qimg img {
   max-height: 190px;
   width: auto;
