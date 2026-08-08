@@ -1,155 +1,255 @@
 <!DOCTYPE html>
 <html lang="en">
-   <head>
-      <meta charset="UTF-8">
-      <meta http-equiv="Content-Security-Policy" content="
-         default-src 'self';
-         script-src 'self' 'unsafe-inline';
-         style-src 'self' 'unsafe-inline';
-         img-src 'self' data: https:;
-         font-src 'self' https:;
-         connect-src 'self';
-         ">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>VA DMV Practice Exam</title>
-      <style>
-         /* Base style for the logo container */
-         .logo-container {
-         float: left; /* This causes the element to float to the left */
-         padding: 5px;
-         }
-         /* Base style for the logo */
-         .site-logo {
-         width: 100px;   /* Default width for larger screens */
-         height: auto;   /* Maintains the aspect ratio */
-         }
-         /* Media query for smaller screens like mobile phones */
-         @media only screen and (max-width: 768px) {
-         .site-logo {
-         width: 50px;   /* Smaller width for mobile screens */
-         }
-         }
-         #score {
-         position: absolute;
-         top: 10px;
-         right: 10px;
-         font-size: 20px;
-         }
-         .answer-button {
-         display: block;
-         padding: 10px 20px;
-         margin: 5px 0;
-         background-color: #f0f0f0;
-         border: 1px solid #ccc;
-         cursor: pointer;
-         transition: background-color 0.2s;
-         }
-         .answer-button:hover {
-         background-color: #e0e0e0;
-         }
-         .selected-answer {
-         background-color: #d0d0d0;
-         }
-         .clearfix {
-         clear: both; /* This will clear floats on both the left and right */
-         }
-         label {
-         display: inline-block;
-         padding: 10px 20px;
-         font-size: 20px;
-         margin: 10px;
-         background-color: #f4f4f4;
-         border: 1px solid #ddd;
-         cursor: pointer;
-         transition: background-color 0.3s ease;
-         }
-         label:hover {
-         background-color: #ddd;
-         }
-         /* Added styles for the Submit and Next buttons & Start Quiz */
-         #submit-btn, #next-btn, #start-quiz, #restart-btn, #end-quiz-btn {
-         padding: 15px 25px;
-         font-size: 18px;
-         cursor: pointer;
-         border: none;
-         background-color: #007BFF;
-         color: white;
-         transition: background-color 0.3s;
-         margin: 10px 0;
-         }
-         #submit-btn:hover, #next-btn:hover {
-         background-color: #0056b3;
-         }
-         h1, #percentage-text {
-         font-size: 24px; /* Reducing the font size. Adjust as needed. */
-         color: brown;
-         text-align: center;
-         margin-left: 5px;
-         }
-         h2 {
-         font-size: 20px;
-         color: black;
-         }
-         img {
-         max-height: 150px;
-         width: auto;
-         height: auto;
-         display: block; /* Optional: Ensures the image doesn't display inline with other elements */
-         }
-      </style>
-   </head>
-   <body>
-      <div class="logo-container">
-         <img src="images/VA.svg" alt="VA Logo" class="site-logo">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self' 'unsafe-inline';
+    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+    img-src 'self' data: https:;
+    font-src 'self' https: https://fonts.gstatic.com;
+    connect-src 'self';
+  ">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Unofficial Virginia DMV knowledge test practice — official Part 1 & Part 2 structure, bilingual Arabic/English, with clear explanations.">
+  <title>Virginia DMV — Road Ready</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23ffb703'/%3E%3Ctext x='32' y='42' font-family='Arial Black, Arial' font-size='30' font-weight='900' text-anchor='middle' fill='%230a0d12'%3EVA%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ============ TOP BAR ============ -->
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <button class="brand" data-nav="home" aria-label="Home">
+        <span class="brand-mark">VA</span>
+        <span class="brand-name">Road<em>Ready</em></span>
+      </button>
+      <div class="topbar-right">
+        <div class="exam-status" id="exam-status" hidden></div>
+        <button class="lang-btn" id="lang-btn" type="button" aria-label="Switch language">
+          <span class="lang-btn-core">عربي</span>
+        </button>
       </div>
-      <h1>Virginia DMV Practice Exam</h1>
-      <p style="text-align: center; color: gray; font-size: 14px;">This is a personal educational tool and not affiliated with the Virginia DMV. All content is for practice purposes only.</p>
-      <div class="clearfix"></div>
-      <!-- Category Question Count Input -->
-      <div id="category-selection">
-         <label>
-         Enter Your Name:
-         <input type="text" id="st-name-input" placeholder="Name">
-         </label>
-         <br>
-         <label>
-         Signs Category:
-         <input type="number" id="sn-count-input" placeholder="Number of questions">
-         Available: <span id="available-sn">0</span>
-         </label>
-         <br>
-         <label>
-         Safety Category:
-         <input type="number" id="sf-count-input" placeholder="Number of questions">
-         Available: <span id="available-sf">0</span>
-         </label>
-         <br>
-         <button id="start-quiz" onclick="startQuizWithSelection()">Start Quiz</button>
+    </div>
+  </header>
+
+  <main class="wrap page">
+
+    <!-- ============ HOME ============ -->
+    <section class="screen" id="screen-home" aria-label="Home">
+      <div class="hero">
+        <p class="eyebrow" data-i18n="hm_eyebrow">Commonwealth of Virginia · DMV Knowledge Test</p>
+        <h1 class="display" data-i18n="hm_title">Get <em>Road&nbsp;Ready</em> for the Virginia DMV Test.</h1>
+        <p class="lede" data-i18n="hm_lede">Master all 266 official questions in English and Arabic with clear, professional explanations — then pass the real Part&nbsp;One and Part&nbsp;Two exam structure.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary btn-lg" id="start-exam" type="button" data-i18n="hm_cta_exam">Start Official Exam</button>
+          <button class="btn btn-ghost btn-lg" data-nav="practice" data-i18n="hm_cta_practice">Practice First</button>
+        </div>
       </div>
-      <div id="question-container">
-         <div id="score">Score: 0</div>
-         <h2 id="question-text"></h2>
-         <img id="question-image" src="" alt="Question Image" width="300" style="display: none;">
-         <div id="answers">
-            <!-- Dynamically populated answers will be placed here -->
-         </div>
-         <button id="submit-btn" onclick="checkAnswer()">Submit</button>
-         <button id="next-btn" onclick="nextQuestion()" style="display: none;">Next</button>
-         <button id="end-quiz-btn" onclick="endQuiz()">End Quiz</button>
-         <div id="feedback"></div>
+
+      <!-- Highway divider -->
+      <div class="highway" aria-hidden="true"><span class="wayline"></span><span class="dashes"></span><span class="wayline"></span></div>
+
+      <div class="stat-strip">
+        <div class="stat"><span class="stat-num" id="stat-sn">0</span><span class="stat-label" data-i18n="stat_signs">Sign Questions</span></div>
+        <div class="stat"><span class="stat-num" id="stat-sf">0</span><span class="stat-label" data-i18n="stat_safety">Knowledge Questions</span></div>
+        <div class="stat"><span class="stat-num" id="stat-weak">0</span><span class="stat-label" data-i18n="stat_weak">Weak Points</span></div>
+        <div class="stat"><span class="stat-num" id="stat-best">—</span><span class="stat-label" data-i18n="stat_best">Best Exam</span></div>
       </div>
-      <div id="results-container" style="display: none;">
-         <button id="restart-btn" onclick="restartQuiz()">Start Over</button>
-         <div id="score">Score: 0</div>
-         <!-- Moved this up -->
-         <h2>Quiz Results</h2>
-         <p id="final-score"></p>
-         <div id="percentage-container" style="border: 1px solid #000; width: 100%; height: 30px; background-color: lightcoral;">
-            <div id="correct-percentage-bar" style="height: 100%; background-color: lightgreen;"></div>
-         </div>
-         <p id="percentage-text"></p>
-         <div id="wrong-answers"></div>
+
+      <div class="mode-grid">
+        <button class="mode mode--primary" data-nav="exam">
+          <span class="mode-step" data-i18n="mode_part1_step">Part 1 · 10 signs</span>
+          <span class="mode-title" data-i18n="mode_part1_title">Traffic Signs — all 10 correct required</span>
+          <span class="mode-desc" data-i18n="mode_part1_desc">The official exam gates Part 2 behind perfect 10/10 on road signs. Drill until you never miss one.</span>
+          <span class="mode-cta" data-i18n="mode_part1_cta">Start signs →</span>
+        </button>
+        <button class="mode" data-nav="practice">
+          <span class="mode-step" data-i18n="mode_practice_step">Free practice</span>
+          <span class="mode-title" data-i18n="mode_practice_title">Practice Questions</span>
+          <span class="mode-desc" data-i18n="mode_practice_desc">Pick signs, safety, or all. Answer and see imediate feedback with a full explanation.</span>
+          <span class="mode-cta" data-i18n="mode_practice_cta">Open drills →</span>
+        </button>
+        <button class="mode" data-nav="flash">
+          <span class="mode-step" data-i18n="mode_flash_step">Study deck</span>
+          <span class="mode-title" data-i18n="mode_flash_title">Flashcards</span>
+          <span class="mode-desc" data-i18n="mode_flash_desc">Flip through the bank, one card at a time. Mark what you know; weak ones get tracked.</span>
+          <span class="mode-cta" data-i18n="mode_flash_cta">Open deck →</span>
+        </button>
+        <button class="mode" data-nav="weak">
+          <span class="mode-step" data-i18n="mode_weak_step">Review rounds</span>
+          <span class="mode-title" data-i18n="mode_weak_title">Weak Areas</span>
+          <span class="mode-desc" data-i18n="mode_weak_desc">Re-fight every question you've missed. Progress persists on this device.</span>
+          <span class="mode-cta" data-i18n="mode_weak_cta">Review misses →</span>
+        </button>
       </div>
-      <script src="script.js"></script>
-   </body>
+
+      <p class="disclaimer" data-i18n="hm_disclaimer">Unofficial educational tool — not affiliated with nor endorsed by the Virginia DMV. Practice only.</p>
+    </section>
+
+    <!-- ============ EXAM (Part 1 / Part 2 / Practice / Weak) ============ -->
+    <section class="screen" id="screen-exam" hidden aria-label="Exam">
+      <div class="exam-head">
+        <div class="crumbs">
+          <span class="crumb crumb--now" id="crumb-now"></span>
+          <span class="quota-chip" id="exam-chip"></span>
+        </div>
+      </div>
+      <div class="progress"><div class="progress-fill" id="exam-prog"></div></div>
+
+      <article class="qcard">
+        <p class="qcat" id="exam-cat"></p>
+        <p class="qtext" id="exam-q"></p>
+        <div class="qimg" id="exam-img" hidden></div>
+        <div class="qopts" id="exam-opts"></div>
+      </article>
+
+      <div class="exam-foot">
+        <button class="btn btn-ghost" id="btn-back" type="button" hidden></button>
+        <button class="btn btn-primary" id="btn-next" type="button" hidden></button>
+      </div>
+    </section>
+
+    <!-- ============ PART 1 GATE RESULT ============ -->
+    <section class="screen" id="screen-gate1" hidden aria-label="Part one result">
+      <div class="gate" id="gate1">
+        <p class="eyebrow" data-i18n="gate_eyebrow">Part 1 · Traffic Signs</p>
+        <div class="result-badge" id="gate1-badge">✓</div>
+        <h2 class="gate-title" id="gate1-title"></h2>
+        <p class="gate-score" id="gate1-score"></p>
+        <p class="res-score" id="gate1-pct"></p>
+        <div class="result-actions" id="gate1-actions"></div>
+      </div>
+    </section>
+
+    <!-- ============ FINAL RESULT ============ -->
+    <section class="screen" id="screen-result" hidden aria-label="Exam result">
+      <div class="gate" id="result-wrap">
+        <div class="result-badge" id="result-badge" aria-hidden="true">P</div>
+        <p class="eyebrow" data-i18n="res_eyebrow">Part Two · Completed</p>
+        <h2 class="gate-title" id="result-title"></h2>
+        <p class="res-score" id="result-score"></p>
+        <div class="res-bar"><span class="res-fill" id="result-fill"></span></div>
+        <p class="res-target" id="result-target"></p>
+        <div class="result-actions">
+          <button class="btn btn-primary" id="review-correct" type="button" data-i18n="res_review">Review Every Answer</button>
+          <button class="btn btn-ghost" id="res-home" type="button" data-i18n="res_home">Back to Home</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PRACTICE SETUP + QT ============ -->
+    <section class="screen" id="screen-practice" hidden aria-label="Practice">
+      <div class="setup">
+        <p class="eyebrow" data-i18n="prac_eyebrow">Practice drills</p>
+        <h2 class="setup-title" data-i18n="prac_title">Choose your drill.</h2>
+        <div class="seg" id="prac-mode">
+          <button class="seg-btn is-on" data-val="signs" data-i18n="prac_signs">Signs</button>
+          <button class="seg-btn" data-val="safety" data-i18n="prac_safety">Knowledge</button>
+          <button class="seg-btn" data-val="all" data-i18n="prac_all">Mixed</button>
+        </div>
+        <div class="setup-row">
+          <label class="field">
+            <span class="field-label" data-i18n="prac_range">Question range</span>
+            <span class="range-cols">
+              <input class="range-input" id="prac-from" type="number" min="1" max="82" placeholder="1" inputmode="numeric">
+              <span class="range-sep" aria-hidden="true">–</span>
+              <input class="range-input" id="prac-to" type="number" min="1" max="82" placeholder="82" inputmode="numeric">
+            </span>
+          </label>
+          <p class="range-hint" data-i18n="prac_range_hint">Shuffled. Leave blank to use the count below.</p>
+        </div>
+        <div class="setup-row">
+          <label class="field" for="prac-count">
+            <span class="field-label" data-i18n="prac_count">Questions</span>
+            <select id="prac-count" class="select">
+              <option value="10">10</option>
+              <option value="15">15</option>
+              <option value="20">20</option>
+              <option value="30">30</option>
+              <option value="0" id="p-max-count">All</option>
+            </select>
+          </label>
+          <button class="btn btn-primary btn-lg" id="prac-go" type="button" data-i18n="prac_go">Begin Drill</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FLASHCARDS ============ -->
+    <section class="screen" id="screen-flash" hidden aria-label="Flashcards">
+      <div class="deck-head">
+        <p class="eyebrow" data-i18n="deck_eyebrow">Study deck</p>
+        <div class="deck-order">
+          <button class="seg-btn is-active" data-val="signs" data-i18n="prac_signs">Signs</button>
+          <button class="seg-btn" data-val="safety" data-i18n="prac_safety">Knowledge</button>
+          <button class="seg-btn" data-val="all" data-i18n="prac_all">Mixed</button>
+        </div>
+      </div>
+      <div class="flash-board">
+        <div class="fcard" id="fcard">
+          <div class="fcard-face" id="fcard-q">
+            <p class="fcat" id="fcat"></p>
+            <p class="ftext" id="fq-text"></p>
+            <div class="qimg" id="fq-img" hidden></div>
+            <div id="fq-ans"></div>
+          </div>
+        </div>
+        <div class="fcard-controls">
+          <button class="fbtn" id="f-prev" type="button" aria-label="Previous" data-i18n="f_prev">‹</button>
+          <span class="fpos" id="f-pos">0 / 0</span>
+          <button class="fbtn" id="f-next" type="button" aria-label="Next" data-i18n="f_next">›</button>
+        </div>
+        <p class="f-hint" data-i18n="deck_hint">Tap the card to flip and reveal the answer.</p>
+      </div>
+    </section>
+
+    <!-- ============ WEAK AREAS ============ -->
+    <section class="screen" id="screen-weak" hidden aria-label="Weak areas">
+      <div class="weak-head">
+        <p class="eyebrow" data-i18n="weak_eyebrow">Review rounds</p>
+        <h2 class="setup-title" data-i18n="weak_title">Questions you keep missing.</h2>
+      </div>
+      <div id="weak-list"></div>
+    </section>
+
+    <!-- ============ STATS ============ -->
+    <section class="screen" id="screen-stats" hidden aria-label="Statistics">
+      <div class="stats-head">
+        <p class="eyebrow" data-i18n="stats_eyebrow">Performance</p>
+        <h2 class="setup-title" data-i18n="stats_title">Your progress, at a glance.</h2>
+      </div>
+      <div id="stats-body"></div>
+      <button class="btn btn-ghost btn-sm" id="stats-reset" type="button" data-i18n="stats_reset">Reset all saved progress</button>
+    </section>
+
+    <!-- ============ REVIEW ============ -->
+    <section class="screen" id="screen-review" hidden aria-label="Review answers">
+      <div class="review-head">
+        <button class="btn btn-ghost" id="rev-back" type="button" data-i18n="back">Back</button>
+        <p class="eyebrow" data-i18n="rev_eyebrow">Answer review</p>
+      </div>
+      <div id="review-list"></div>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p data-i18n="foot_note">Unofficial practice tool. Virginia DMV knowledge material is used for education only.</p>
+      <p class="foot-links">
+        <button class="foot-link" data-nav="stats" type="button" data-i18n="foot_stats">Statistics</button>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Loaders: fetch both banks, then i18n/storage/app -->
+  <script src="data.js"></script>
+  <script src="i18n.js"></script>
+  <script src="storage.js"></script>
+  <script src="app.js"></script>
+</body>
 </html>
