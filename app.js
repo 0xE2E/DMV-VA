@@ -267,8 +267,9 @@
     var nextBtn = $id('btn-next');
     if (sess.kind === 'part1') {
       setBtn(backBtn, I18N.t('res_home'), backHome);
-      if (answeredCount >= total) setBtn(nextBtn, I18N.t('finish'), finishExam);
-      else hideBtn(nextBtn);
+      setBtn(nextBtn, isLast ? I18N.t('finish') : I18N.t('next'), function () {
+        if (isLast) finishExam(); else { sess.idx++; drawExam(); }
+      });
     } else if (sess.kind === 'part2') {
       if (sess.idx > 0) setBtn(backBtn, I18N.t('back'), function () { sess.idx--; drawExam(); });
       else hideBtn(backBtn);
