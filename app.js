@@ -267,9 +267,13 @@
     var nextBtn = $id('btn-next');
     if (sess.kind === 'part1') {
       setBtn(backBtn, I18N.t('res_home'), backHome);
-      setBtn(nextBtn, isLast ? I18N.t('finish') : I18N.t('next'), function () {
-        if (isLast) finishExam(); else { sess.idx++; drawExam(); }
-      });
+      if (locked && sess.answers[qid] === q.correctAnswer) {
+        setBtn(nextBtn, isLast ? I18N.t('finish') : I18N.t('next'), function () {
+          if (isLast) finishExam(); else { sess.idx++; drawExam(); }
+        });
+      } else {
+        hideBtn(nextBtn);
+      }
     } else if (sess.kind === 'part2') {
       if (sess.idx > 0) setBtn(backBtn, I18N.t('back'), function () { sess.idx--; drawExam(); });
       else hideBtn(backBtn);
@@ -339,6 +343,7 @@
     } else {
       Store.recordMiss(qid);
     }
+    if (sess.kind === 'part1' && !ok) { failPart1(); return; }
     drawExam();
   }
 
@@ -348,6 +353,30 @@
       var q = getQ(qid);
       return { q: q, picked: sess.answers[q.questionID], correct: q.correctAnswer };
     });
+  }
+
+  /* Part 1 is all-or-nothing: the first missed sign ends the attempt. */
+  function failPart1() {
+    var sess = active;
+    if (!sess) return;
+    var total = sess.qs.length;
+    var correct = 0;
+    sess.qs.forEach(function (qid) {
+      var q = getQ(qid);
+      if (sess.answers[q.questionID] === q.correctAnswer) correct++;
+    });
+    p1Result = { score: correct, total: total, passed: false };
+    reviewCtx = { items: buildItems(sess) };
+    game = {
+      kind: 'gate',
+      passed: false,
+      title: I18N.t('p1_fail_title'),
+      sub: I18N.t('p1_fail_sub'),
+      pct: Math.round((correct / total) * 100)
+    };
+    setStatusChip('part1');
+    showView('gate1');
+    drawGate();
   }
 
   function finishExam() {
