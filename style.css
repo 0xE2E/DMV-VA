@@ -142,6 +142,8 @@ a { color: inherit; text-decoration: none; }
   font-style: normal;
   color: var(--amber);
 }
+.brand-text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; }
+.brand-tag { font-size: 12px; font-weight: 500; color: var(--ink-dim); letter-spacing: 0.02em; white-space: nowrap; }
 
 .topbar-right { display: flex; align-items: center; gap: 14px; }
 
@@ -834,6 +836,7 @@ html[dir="rtl"] .foot-link { letter-spacing: 0; }
   .exam-foot { justify-content: stretch; }
   .exam-foot .btn { flex: 1; }
   .highway { margin: 24px 0 26px; }
+  .brand-tag { font-size: 10.5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
