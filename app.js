@@ -393,20 +393,18 @@
     if (sess.kind === 'part1') {
       var allClear = correct === total;
       p1Result = { score: correct, total: total, passed: allClear };
-      if (allClear) {
-        startPart2();
-      } else {
-        game = {
-          kind: 'gate',
-          passed: false,
-          title: I18N.t('p1_fail_title'),
-          sub: I18N.t('p1_fail_sub'),
-          pct: Math.round((correct / total) * 100)
-        };
-        setStatusChip('part1');
-        showView('gate1');
-        drawGate();
-      }
+      /* Always stop at the Part 1 gate so a signs-only run can end here;
+         the pass gate offers "Enter Part 2" or "Back to Home". */
+      game = {
+        kind: 'gate',
+        passed: allClear,
+        title: I18N.t(allClear ? 'p1_pass_title' : 'p1_fail_title'),
+        sub: I18N.t(allClear ? 'p1_pass_sub' : 'p1_fail_sub'),
+        pct: Math.round((correct / total) * 100)
+      };
+      setStatusChip('part1');
+      showView('gate1');
+      drawGate();
       return;
     }
 
