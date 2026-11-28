@@ -196,8 +196,8 @@
     if (!isNaN(from) || !isNaN(to)) {
       rangeUsed = true;
       var max = pool.length;
-      if (isNaN(from)) from = to;          /* single value = one-question drill      */
-      if (isNaN(to)) to = from;
+      if (isNaN(from)) from = 1;           /* blank side = its placeholder (1 / max) */
+      if (isNaN(to)) to = max;
       from = Math.min(Math.max(from, 1), max);
       to = Math.min(Math.max(to, 1), max);
       if (from > to) { var t = from; from = to; to = t; }
@@ -805,7 +805,7 @@
     $id('lang-btn').addEventListener('click', toggleLang);
 
     $id('prac-count').addEventListener('change', function (e) {
-      prac.count = parseInt(e.target.value, 10) || 10;
+      prac.count = parseInt(e.target.value, 10) || 0;   /* 0 = "All" */
     });
 
     $id('prac-from').addEventListener('input', syncRangeState);
